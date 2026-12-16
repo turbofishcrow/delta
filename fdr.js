@@ -92,9 +92,8 @@ function calculateFDRError(ratios, targetDeltas, domain, model) {
   }
 
   // Grid search: two-stage (coarse + fine)
-  const avgRatio = ratios.reduce((a, b) => a + b, 0) / n;
-  let xMin = sumD / (avgRatio * 10);
-  let xMax = sumD / (avgRatio * 0.1);
+  let xMin = n / 10;
+  let xMax = n * 10;
 
   let bestX = xMin;
   let bestError = computeError(xMin);
@@ -110,7 +109,7 @@ function calculateFDRError(ratios, targetDeltas, domain, model) {
     }
   }
 
-  xMin = Math.max(bestX - coarseStep, sumD / (avgRatio * 10));
+  xMin = Math.max(bestX - coarseStep, n / 10);
   xMax = bestX + coarseStep;
   const fineSteps = 1000;
   const fineStep = (xMax - xMin) / fineSteps;
