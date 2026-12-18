@@ -392,14 +392,14 @@ function generateStartingPoints(rValues, deltas, numFree, numStarts) {
  * @param {Array} deltas - Array with numbers for fixed deltas, null for free variables
  * @param {Array} rValues - Target frequency ratios [r1, r2, r3, ...]
  * @param {Object} options - Optimization options
- * @param {string} options.method - Optimizer to use: 'lbfgs' (default), 'bfgs', 'nelder-mead', 'powell'
+ * @param {string} options.method - Optimizer to use: 'bfgs' (default), 'lbfgs', 'nelder-mead', 'powell'
  * @param {string} options.domain - Error domain: 'linear' (default) or 'log'
  * @param {string} options.model - Error model: 'rooted' (default), 'pairwise', or 'all-steps'
  * @returns {Object} Solution with x, freeDeltas, error, success
  */
 function solvePDRChord(deltas, rValues, options = {}) {
   const numFree = deltas.filter(d => d === null).length;
-  const method = options.method || 'lbfgs';
+  const method = options.method || 'bfgs';
   const domain = options.domain || 'linear';
   const model = options.model || 'rooted';
 

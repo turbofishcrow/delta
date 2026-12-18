@@ -161,7 +161,7 @@ When no deltas are marked as free, a two-stage grid search is used to find the o
 This approach works correctly for all 6 error modes (linear/log × rooted/pairwise/all-steps) without requiring complex derivative calculations.
 
 ### PDR (Partially Delta-Rational)
-Uses L-BFGS-B optimization to minimize the sum of squared errors over all variables simultaneously. The optimization:
+Uses BFGS-B optimization to minimize the sum of squared errors over all variables simultaneously. The optimization:
 - Solves for the root real-valued harmonic `x` (constrained to `x > 0`)
 - Solves for all free delta variables (unbounded)
 - Uses multiple starting points for robustness
