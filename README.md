@@ -4,6 +4,9 @@ A web-based tool for exploring and analyzing [delta-rational chords](https://xen
 
 ![Front page screenshot](https://raw.githubusercontent.com/turbofishcrow/delta/main/static/images/front.png)
 
+## Note from Inthar
+I coded this with AI assistance originally. I'm reviewing and digesting the mathematical content of the algorithms I'm using.
+
 ## What are Delta-Rational Chords?
 
 A delta-rational (DR) chord is a chord where some pairs of frequency differences between successive notes have integer ratios. Unlike traditional just intonation (JI) chords, DR chords don't require integer ratios between the frequencies themselves — only between the frequency *differences*.

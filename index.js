@@ -1199,9 +1199,15 @@ const ApproximateTab = {
     const model = document.getElementById(`${this.prefix}-error-model`).value;
     const threshold = parseFloat(document.getElementById(`${this.prefix}-threshold`).value);
 
-    if (isNaN(ed) || ed <= 0) { alert("ed must be a positive number."); return; }
+    if (isNaN(ed) || ed <= 0) {
+      alert("ed must be a positive number.");
+      return;
+    }
     const equaveRatio = Utils.parseRatio(equaveStr);
-    if (isNaN(equaveRatio) || equaveRatio <= 1) { alert("Equave must be a ratio greater than 1."); return; }
+    if (isNaN(equaveRatio) || equaveRatio <= 1) {
+      alert("Equave must be a ratio greater than 1.");
+      return;
+    }
     if (isNaN(outerBound) || outerBound <= 0) { alert("Outer interval bound must be positive."); return; }
     if (isNaN(threshold) || threshold <= 0) { alert("Error threshold must be positive."); return; }
 
@@ -1223,11 +1229,20 @@ const ApproximateTab = {
     }
 
     // Count total combinations C(maxSteps, m)
+    
+    // Symmetry optimization
+    const m_ = m > maxSteps / 2 ? maxSteps - m : m;
+
     let totalCombinations = 1;
-    for (let i = 0; i < m; i++) {
-      totalCombinations = totalCombinations * (maxSteps - i) / (i + 1);
+    for (let i = 0; i < m_; i++) {
+      totalCombinations = (totalCombinations * (maxSteps - i)) / (i + 1);
     }
-    totalCombinations = Math.round(totalCombinations);
+    // No Math.round() needed; intermediate values are exact integers up to MAX_SAFE_INTEGER.
+    // Proof: 1 = C(maxSteps, 0) = maxSteps! / (0! maxSteps!)
+    // At step i, this algo multiplies by (maxSteps - i) then divides by (i + 1)
+    // So the resulting value *should* be C(maxSteps, i + 1) = [maxSteps! / (maxSteps - i - 1)!] / (i + 1)!
+    // Indeed, multiplying by (maxSteps - i) first guarantees divisibility by (i + 1)
+    // because at least one of the factors up to the step is divisible by (i + 1).
 
     this.searching = true;
     const searchBtn = document.getElementById(`${this.prefix}-btn-search`);
@@ -1244,33 +1259,59 @@ const ApproximateTab = {
 
       // Generate combinations iteratively using an index array
       const indices = [];
-      for (let i = 0; i < m; i++) indices.push(i + 1); // [1, 2, ..., m]
+      // Initialize `indices` to [1, 2, ..., m]
+      for (let i = 0; i < m; i++) indices.push(i + 1);
 
       await new Promise(function(resolve) {
         function processBatch() {
           var batchCount = 0;
+          let iLowest = 1;
           while (batchCount < BATCH_SIZE) {
+            // If the first dyad > (maxSteps - m + 1) \ edo then
+            // the last (mth) dyad from root is > ( (maxSteps - m + 1) + (m - 1) ) \ edo = maxSteps \ edo
+            // so we stop
             if (indices[0] > maxSteps - m + 1) {
               progressEl.textContent = "Done. " + tested + " chords tested, " + results.length + " found.";
               resolve();
               return;
             }
 
+            // Frequency ratios of the chord from root, starting from the lowermost dyad.
+            // This is used for the error computation.
             var ratios = [];
             for (var j = 0; j < m; j++) {
               ratios.push(Math.pow(equaveRatio, indices[j] / ed));
             }
 
-            var result;
-            if (hasFreeDeltas) {
-              result = calculatePDRError(ratios, targetDeltas, isFree, domain, model);
-            } else {
-              result = calculateFDRError(ratios, targetDeltas, domain, model);
-            }
+            // Compute error. `result` is now a JSON:
+            // for FDR:
+            // {
+            //   error,
+            //   x
+            // }
+            // for PDR:
+            // {
+            //   error,
+            //   x,
+            //   freeValues,
+            //   targetRatios,
+            //   firstIncludedInterval,
+            //   lastIncludedInterval,
+            //   includedTargetDeltas,
+            //   includedIsFree,
+            //   interiorFreeSegments,
+            //   freeSegmentProportions
+            // };
+            var result = hasFreeDeltas
+                ? calculatePDRError(ratios, targetDeltas, isFree, domain, model)
+                : calculateFDRError(ratios, targetDeltas, domain, model);
 
             if (result && result.error < threshold) {
+              // Start with original delta list
               var resolvedDeltas = targetDeltas.slice();
+              // Split any interior free delta segments with the delta from the error computation
               if (hasFreeDeltas && result.interiorFreeSegments && result.freeValues) {
+                // firstIncludedInterval is index of first delta sagment excluding leading/trailing free
                 var offset = result.firstIncludedInterval || 0;
                 result.interiorFreeSegments.forEach(function(seg, idx) {
                   var segLength = seg.end - seg.start + 1;
@@ -1299,11 +1340,16 @@ const ApproximateTab = {
             batchCount++;
 
             // Advance to next combination
+
             var i = m - 1;
+
+            // Decrement i until indices[i] is at or below the maximum allowed value
+            // which is maxSteps - m + i
             while (i >= 0 && indices[i] >= maxSteps - (m - 1 - i)) {
               i--;
             }
             if (i < 0) {
+              // We will stop at next iteration of "while (batchCount < BATCH_SIZE)""
               indices[0] = maxSteps + 1;
             } else {
               indices[i]++;
@@ -1320,6 +1366,7 @@ const ApproximateTab = {
         processBatch();
       });
 
+      // Sort `results` by ascending error
       results.sort(function(a, b) { return a.error - b.error; });
       this.lastResults = results;
       this.lastEquaveRatio = equaveRatio;
