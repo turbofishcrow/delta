@@ -15,6 +15,8 @@
 function calculateFDRError(ratios, targetDeltas, domain, model) {
   const n = ratios.length;
 
+  const sumOfDeltas = targetDeltas.reduce((a, b) => a + b, 0);
+
   // Calculate cumulative deltas
   const cumulativeDeltas = [];
   let cumSum = 0;
@@ -93,7 +95,7 @@ function calculateFDRError(ratios, targetDeltas, domain, model) {
 
   // Grid search: two-stage (coarse + fine)
   let xMin = n / 10;
-  let xMax = n * 10;
+  let xMax = sumOfDeltas * 10;
 
   let bestX = xMin;
   let bestError = computeError(xMin);
