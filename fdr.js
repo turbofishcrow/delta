@@ -94,7 +94,7 @@ function calculateFDRError(ratios, targetDeltas, domain, model) {
   }
 
   // Grid search: two-stage (coarse + fine)
-  let xMin = n / 10;
+  let xMin = 0.1;
   let xMax = sumOfDeltas * 10;
 
   let bestX = xMin;
