@@ -94,8 +94,11 @@ function calculateFDRError(ratios, targetDeltas, domain, model) {
   }
 
   // Grid search: two-stage (coarse + fine)
-  let xMin = 0.1;
-  let xMax = sumOfDeltas * 10;
+  let cumulativeD = cumulativeDeltas[n - 1];
+  // Initial guess for x based on the spanning interval and cumulative delta
+  let xInitialGuess = cumulativeD / (ratios[ratios.length - 1] - 1);
+  let xMin = xInitialGuess * 0.1;
+  let xMax = xInitialGuess * 10;
 
   let bestX = xMin;
   let bestError = computeError(xMin);
@@ -111,7 +114,7 @@ function calculateFDRError(ratios, targetDeltas, domain, model) {
     }
   }
 
-  xMin = Math.max(bestX - coarseStep, n / 10);
+  xMin = Math.max(bestX - coarseStep, xInitialGuess * 0.1);
   xMax = bestX + coarseStep;
   const fineSteps = 1000;
   const fineStep = (xMax - xMin) / fineSteps;
