@@ -20,7 +20,7 @@
 
       <!-- Tab Navigation -->
       <div class="tab-nav">
-        <button class="tab-btn active" data-tab="build">Build</button>
+        <button class="tab-btn active" data-tab="build">Build and Listen</button>
         <button class="tab-btn" data-tab="measure">Measure Error</button>
         <button class="tab-btn" data-tab="approximate">Approximate</button>
         <button class="tab-btn" data-tab="optimize">Optimize Rank-2</button>
@@ -50,7 +50,7 @@
                   <strong>Playback</strong>
                   <button id="build-btn-play">&#9654; Play</button>
                   <button id="build-btn-stop">&#9632; Stop</button>
-                  &nbsp;&nbsp;
+                  <br/>
                   <label for="build-waveform"><strong>Waveform:</strong></label>
                   <select id="build-waveform">
                     <option value="sine">Sine</option>
@@ -119,7 +119,7 @@
                 </div>
                 <hr/>
                 <div id="build-visualization">
-                  <strong>Chord Visualization</strong>
+                  <strong>Chord visualization</strong>
                   <div id="build-viz-controls">
                     <strong>Window size:</strong>
                     <label for="build-viz-window">Ratio</label>
@@ -168,7 +168,7 @@
                   <button id="measure-btn-play">&#9654; Play Chord</button>
                   <button id="measure-btn-play-target">&#9654; Play Target</button>
                   <button id="measure-btn-stop">&#9632; Stop</button>
-                  &nbsp;&nbsp;
+                  <br/>
                   <label for="measure-waveform"><strong>Waveform:</strong></label>
                   <select id="measure-waveform">
                     <option value="sine">Sine</option>
@@ -183,7 +183,7 @@
                 <div class="button-group">
                   <button id="measure-btn-add">Add interval</button>
                   <button id="measure-btn-remove">Remove last</button>
-                  <button id="measure-btn-copy-from-build">Copy from Build</button>
+                  <button id="measure-btn-copy-from-build">Copy from Build tab</button>
                 </div>
                 <table id="measure-intervals">
                   <tr>
@@ -227,7 +227,7 @@
                 </table>
                 <hr />
                 <div id="measure-error-controls">
-                  <strong>Error Calculation</strong>
+                  <strong>Error calculation</strong>
                   <div style="margin: 6px 0;">
                     <label for="measure-error-domain">Domain:</label>
                     <select id="measure-error-domain">
@@ -253,7 +253,7 @@
                 </div>
                 <hr/>
                 <div id="measure-visualization">
-                  <strong>Chord Visualization</strong>
+                  <strong>Chord visualization</strong>
                   <div id="measure-viz-controls">
                     <strong>Window size:</strong>
                     <label for="measure-viz-window">Ratio</label>
@@ -296,7 +296,7 @@
           <div id="approximate-audio-controls">
             <strong>Playback</strong>
             <button id="approximate-btn-stop">&#9632; Stop</button>
-            &nbsp;&nbsp;
+            <br/>
             <label for="approximate-waveform"><strong>Waveform:</strong></label>
             <select id="approximate-waveform">
               <option value="sine">Sine</option>
@@ -372,7 +372,7 @@
           <div id="optimize-audio-controls">
             <strong>Playback</strong>
             <button id="optimize-btn-stop">&#9632; Stop</button>
-            &nbsp;&nbsp;
+            <br/>
             <label for="optimize-waveform"><strong>Waveform:</strong></label>
             <select id="optimize-waveform">
               <option value="sine">Sine</option>
